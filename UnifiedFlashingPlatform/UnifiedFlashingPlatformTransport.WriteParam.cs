@@ -18,11 +18,7 @@ namespace UnifiedFlashingPlatform
             // 4 empty bytes here
             Buffer.BlockCopy(Data, 0, Request, 15, Data.Length);
 
-            byte[]? Response = ExecuteRawMethod(Request);
-            if ((Response == null) || (Response.Length < 0x10))
-            {
-                return;
-            }
+            ExecuteRawMethod(Request);
         }
 
         // TODO: Verify proper functionality
