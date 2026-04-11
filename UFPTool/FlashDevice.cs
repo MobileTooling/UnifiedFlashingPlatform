@@ -33,7 +33,7 @@ namespace UFPTool
             bool ForceSynchronousWrite = false;
             bool SkipPlatformIDCheck = false;
             bool SkipSignatureCheck = false;
-            bool SkipHash = false;
+            bool SkipHash = true;
 
             for (int i = 1; i < args.Length; i++)
             {

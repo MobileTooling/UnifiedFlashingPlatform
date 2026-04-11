@@ -33,13 +33,13 @@ namespace UnifiedFlashingPlatform
 
         public AppType ReadAppType()
         {
-            byte[]? Bytes = ReadParam("APPT");
+            byte[]? Bytes = ReadParam(AppTypeReadParamSignature);
             return Bytes == null ? AppType.Min : Bytes[0] == 1 ? AppType.UEFI : AppType.Min;
         }
 
         public ResetProtectionInfo? ReadResetProtection()
         {
-            byte[]? Bytes = ReadParam("ATRP");
+            byte[]? Bytes = ReadParam(ResetProtectionReadParamSignature);
             return Bytes == null
                 ? null
                 : new ResetProtectionInfo()
@@ -52,24 +52,24 @@ namespace UnifiedFlashingPlatform
 
         public bool? ReadBitlocker()
         {
-            byte[]? Bytes = ReadParam("BITL");
+            byte[]? Bytes = ReadParam(BitlockerStateReadParamSignature);
             return Bytes == null ? null : Bytes[0] == 1;
         }
 
         public string? ReadBuildInfo()
         {
-            return ReadStringParam("BNFO");
+            return ReadStringParam(BuildInfoReadParamSignature);
         }
 
         public ushort? ReadCurrentBootOption()
         {
-            byte[]? Bytes = ReadParam("CUFO");
+            byte[]? Bytes = ReadParam(CurrentBootOptionReadParamSignature);
             return Bytes == null || Bytes.Length != 2 ? null : BitConverter.ToUInt16(Bytes.Reverse().ToArray());
         }
 
         public bool? ReadDeviceAsyncSupport()
         {
-            byte[]? Bytes = ReadParam("DAS\0");
+            byte[]? Bytes = ReadParam(AsyncProtocolSupportReadParamSignature);
             return Bytes == null || Bytes.Length != 2 ? null : BitConverter.ToUInt16(Bytes.Reverse().ToArray()) == 1;
         }
 
@@ -85,7 +85,7 @@ namespace UnifiedFlashingPlatform
 
             byte[] Request = new byte[87 + DirectoryNameBuffer.Length + 2];
             const string Header = ReadParamSignature; // NOKXFR
-            const string Param = "DES\0";
+            const string Param = DirectoryEntriesSizeReadParamSignature;
 
             Buffer.BlockCopy(Encoding.ASCII.GetBytes(Header), 0, Request, 0, Header.Length);
             Buffer.BlockCopy(Encoding.ASCII.GetBytes(Param), 0, Request, 7, Param.Length);
@@ -107,7 +107,7 @@ namespace UnifiedFlashingPlatform
 
         public string? ReadDevicePlatformID()
         {
-            return ReadStringParam("DPI\0");
+            return ReadStringParam(DevicePlatformIDReadParamSignature);
         }
 
         //
@@ -116,12 +116,12 @@ namespace UnifiedFlashingPlatform
         //
         public string? ReadDeviceProperties()
         {
-            return ReadStringParam("DPR\0");
+            return ReadStringParam(DevicePropertiesReadParamSignature);
         }
 
         public DeviceTargetingInfo? ReadDeviceTargetInfo()
         {
-            byte[]? Bytes = ReadParam("DTI\0");
+            byte[]? Bytes = ReadParam(DeviceTargetInfoReadParamSignature);
             if (Bytes == null)
             {
                 return null;
@@ -173,19 +173,19 @@ namespace UnifiedFlashingPlatform
         //
         public uint? ReadDataVerifySpeed()
         {
-            byte[]? Bytes = ReadParam("DTSP");
+            byte[]? Bytes = ReadParam(DataVerifySpeedReadParamSignature);
             return Bytes == null || Bytes.Length != 4 ? null : BitConverter.ToUInt32(Bytes.Reverse().ToArray());
         }
 
         public Guid? ReadDeviceID()
         {
-            byte[]? Bytes = ReadParam("DUI\0");
+            byte[]? Bytes = ReadParam(DeviceIDReadParamSignature);
             return Bytes == null || Bytes.Length != 16 ? null : new Guid(Bytes);
         }
 
         public uint? ReadEmmcTestResult()
         {
-            byte[]? Bytes = ReadParam("EMMT");
+            byte[]? Bytes = ReadParam(EMMCTestResultReadParamSignature);
             return Bytes == null || Bytes.Length != 4 ? null : BitConverter.ToUInt32(Bytes.Reverse().ToArray());
         }
 
@@ -194,7 +194,7 @@ namespace UnifiedFlashingPlatform
         //
         public uint? ReadEmmcSize()
         {
-            byte[]? Bytes = ReadParam("EMS\0");
+            byte[]? Bytes = ReadParam(EMMCSizeReadParamSignature);
             return Bytes == null || Bytes.Length != 4 ? null : BitConverter.ToUInt32(Bytes.Reverse().ToArray());
         }
 
@@ -203,13 +203,13 @@ namespace UnifiedFlashingPlatform
         //
         public uint? ReadEmmcWriteSpeed()
         {
-            byte[]? Bytes = ReadParam("EMWS");
+            byte[]? Bytes = ReadParam(EMMCWriteSpeedReadParamSignature);
             return Bytes == null || Bytes.Length != 4 ? null : BitConverter.ToUInt32(Bytes.Reverse().ToArray());
         }
 
         public FlashAppInfo? ReadFlashAppInfo()
         {
-            byte[]? Bytes = ReadParam("FAI\0");
+            byte[]? Bytes = ReadParam(FlashAppInfoReadParamSignature);
             return Bytes == null || Bytes.Length != 6 || Bytes[0] != 2
                 ? null
                 : new FlashAppInfo()
@@ -227,12 +227,12 @@ namespace UnifiedFlashingPlatform
         //
         public string? ReadFlashOptions()
         {
-            return ReadStringParam("FO\0\0");
+            return ReadStringParam(FlashAppOptionsReadParamSignature);
         }
 
         public uint? ReadFlashingStatus()
         {
-            byte[]? Bytes = ReadParam("FS\0\0");
+            byte[]? Bytes = ReadParam(FlashingStatusReadParamSignature);
             return Bytes == null || Bytes.Length != 4 ? null : BitConverter.ToUInt32(Bytes.Reverse().ToArray());
         }
 
@@ -248,7 +248,7 @@ namespace UnifiedFlashingPlatform
 
             byte[] Request = new byte[87 + FileNameBuffer.Length + 2];
             const string Header = ReadParamSignature; // NOKXFR
-            const string Param = "FZ\0\0";
+            const string Param = FileSizeReadParamSignature;
 
             Buffer.BlockCopy(Encoding.ASCII.GetBytes(Header), 0, Request, 0, Header.Length);
             Buffer.BlockCopy(Encoding.ASCII.GetBytes(Param), 0, Request, 7, Param.Length);
@@ -270,7 +270,7 @@ namespace UnifiedFlashingPlatform
 
         public bool? ReadSecureBootStatus()
         {
-            byte[]? Bytes = ReadParam("GSBS");
+            byte[]? Bytes = ReadParam(SecureBootStatusReadParamSignature);
             return Bytes == null ? null : Bytes[0] == 1;
         }
 
@@ -278,7 +278,7 @@ namespace UnifiedFlashingPlatform
         {
             byte[] Request = new byte[39 + ((Name.Length + 1) * 2)];
             const string Header = ReadParamSignature; // NOKXFR
-            string Param = "GUFV";
+            string Param = GetUEFIVariableReadParamSignature;
 
             byte[] VariableNameBuffer = Encoding.Unicode.GetBytes(Name);
 
@@ -310,8 +310,8 @@ namespace UnifiedFlashingPlatform
         public uint? ReadUEFIVariableSize(Guid Guid, string Name)
         {
             byte[] Request = new byte[39 + ((Name.Length + 1) * 2)];
-            const string Header = "NOKXFR"; // NOKXFR
-            string Param = "GUVS";
+            const string Header = ReadParamSignature; // NOKXFR
+            string Param = GetUEFIVariableSizeReadParamSignature;
 
             byte[] VariableNameBuffer = Encoding.Unicode.GetBytes(Name);
 
@@ -339,7 +339,7 @@ namespace UnifiedFlashingPlatform
         //
         public ulong? ReadLargestMemoryRegion()
         {
-            byte[]? Bytes = ReadParam("LGMR");
+            byte[]? Bytes = ReadParam(LargestMemoryRegionReadParamSignature);
             return Bytes == null || Bytes.Length != 8 ? null : BitConverter.ToUInt64(Bytes.Reverse().ToArray());
         }
 
@@ -347,7 +347,7 @@ namespace UnifiedFlashingPlatform
         {
             byte[] Request = new byte[0x10];
             const string Header = ReadParamSignature; // NOKXFR
-            const string Param = "LZ\0\0";
+            const string Param = LogSizeReadParamSignature;
 
             Buffer.BlockCopy(Encoding.ASCII.GetBytes(Header), 0, Request, 0, Header.Length);
             Buffer.BlockCopy(Encoding.ASCII.GetBytes(Param), 0, Request, 7, Param.Length);
@@ -371,14 +371,14 @@ namespace UnifiedFlashingPlatform
         //
         public string? ReadMacAddress()
         {
-            return ReadStringParam("MAC\0");
+            return ReadStringParam(MACAddressReadParamSignature);
         }
 
         public uint? ReadModeData(Mode Mode)
         {
             byte[] Request = new byte[0x10];
             const string Header = ReadParamSignature; // NOKXFR
-            string Param = "MODE";
+            string Param = ModeDataReadParamSignature;
 
             Buffer.BlockCopy(Encoding.ASCII.GetBytes(Header), 0, Request, 0, Header.Length);
             Buffer.BlockCopy(Encoding.ASCII.GetBytes(Param), 0, Request, 7, Param.Length);
@@ -398,7 +398,7 @@ namespace UnifiedFlashingPlatform
 
         public string? ReadProcessorManufacturer()
         {
-            return ReadStringParam("pm\0\0");
+            return ReadStringParam(ProcessorManufacturerReadParamSignature);
         }
 
         //
@@ -406,25 +406,25 @@ namespace UnifiedFlashingPlatform
         //
         public uint? ReadSDCardSize()
         {
-            byte[]? Bytes = ReadParam("SDS\0");
+            byte[]? Bytes = ReadParam(SDCardSizeReadParamSignature);
             return Bytes == null || Bytes.Length != 4 ? null : BitConverter.ToUInt32(Bytes.Reverse().ToArray());
         }
 
         public string? ReadSupportedFFUProtocolInfo()
         {
             // TODO
-            return ReadStringParam("SFPI");
+            return ReadStringParam(SupportedSecureFFUProtocolsReadParamSignature);
         }
 
         public string? ReadSMBIOSData()
         {
             // TODO
-            return ReadStringParam("SMBD");
+            return ReadStringParam(SMBIOSDataReadParamSignature);
         }
 
         public Guid? ReadSerialNumber()
         {
-            byte[]? Bytes = ReadParam("SN\0\0");
+            byte[]? Bytes = ReadParam(SerialNumberReadParamSignature);
             return Bytes == null || Bytes.Length != 16 ? null : new Guid(Bytes);
         }
 
@@ -433,25 +433,25 @@ namespace UnifiedFlashingPlatform
         //
         public ulong? ReadSizeOfSystemMemory()
         {
-            byte[]? Bytes = ReadParam("SOSM");
+            byte[]? Bytes = ReadParam(SizeOfSystemMemoryReadParamSignature);
             return Bytes == null || Bytes.Length != 8 ? null : BitConverter.ToUInt64(Bytes.Reverse().ToArray());
         }
 
         public string? ReadSecurityStatus()
         {
             // TODO
-            return ReadStringParam("SS\0\0");
+            return ReadStringParam(SecurityStatusReadParamSignature);
         }
 
         public string? ReadTelemetryLogSize()
         {
             // TODO
-            return ReadStringParam("TELS");
+            return ReadStringParam(TelemetryLogSizeReadParamSignature);
         }
 
         public uint? ReadTransferSize()
         {
-            byte[]? Bytes = ReadParam("TS\0\0");
+            byte[]? Bytes = ReadParam(TransferSizeReadParamSignature);
             return Bytes == null || Bytes.Length != 4 ? null : BitConverter.ToUInt32(Bytes.Reverse().ToArray());
         }
 
@@ -460,13 +460,13 @@ namespace UnifiedFlashingPlatform
         //
         public string? ReadUEFIBootFlag()
         {
-            return ReadStringParam("UBF\0");
+            return ReadStringParam(UEFIBootFlagReadParamSignature);
         }
 
         public string? ReadUEFIBootOptions()
         {
             // TODO
-            return ReadStringParam("UEBO");
+            return ReadStringParam(UEFIBootOptionsReadParamSignature);
         }
 
         //
@@ -475,18 +475,18 @@ namespace UnifiedFlashingPlatform
         //
         public byte[] ReadUnlockID()
         {
-            return ReadParam("UKID");
+            return ReadParam(UnlockIDReadParamSignature);
         }
 
         public string? ReadUnlockTokenFiles()
         {
             // TODO
-            return ReadStringParam("UKTF");
+            return ReadStringParam(UnlockTokenFilesReadParamSignature);
         }
 
         public USBSpeed? ReadUSBSpeed()
         {
-            byte[]? Bytes = ReadParam("USBS");
+            byte[]? Bytes = ReadParam(USBSpeedReadParamSignature);
             return Bytes == null || Bytes.Length != 2
                 ? null
                 : new USBSpeed()
@@ -498,7 +498,7 @@ namespace UnifiedFlashingPlatform
 
         public uint? ReadWriteBufferSize()
         {
-            byte[]? Bytes = ReadParam("WBS\0");
+            byte[]? Bytes = ReadParam(WriteBufferSizeReadParamSignature);
             return Bytes == null || Bytes.Length != 4 ? null : BitConverter.ToUInt32(Bytes.Reverse().ToArray());
         }
     }

@@ -75,5 +75,62 @@
         private const string WriteParamSignature = $"{UFPExtendedMessageSignature}W";
         /* NOKXFX */
         private const string GetLogsSignature = $"{UFPExtendedMessageSignature}X";
+
+        //
+        // UFP Read Params
+        //
+        private const string AppTypeReadParamSignature = "APPT";
+        private const string ResetProtectionReadParamSignature = "ATRP";
+        private const string BitlockerStateReadParamSignature = "BITL";
+        private const string BuildInfoReadParamSignature = "BNFO";
+        private const string CurrentBootOptionReadParamSignature = "CUFO";
+        private const string AsyncProtocolSupportReadParamSignature = "DAS\0";
+        private const string DirectoryEntriesSizeReadParamSignature = "DES\0";
+        private const string DevicePlatformIDReadParamSignature = "DPI\0";
+        private const string DevicePropertiesReadParamSignature = "DPR\0";
+        private const string DeviceTargetInfoReadParamSignature = "DTI\0";
+        private const string DataVerifySpeedReadParamSignature = "DTSP";
+        private const string DeviceIDReadParamSignature = "DUI\0";
+        private const string EMMCTestResultReadParamSignature = "EMMT";
+        private const string EMMCSizeReadParamSignature = "EMS\0";
+        private const string EMMCWriteSpeedReadParamSignature = "EMWS";
+        private const string FlashAppInfoReadParamSignature = "FAI\0";
+        private const string FlashAppOptionsReadParamSignature = "FO\0\0";
+        private const string FlashingStatusReadParamSignature = "FS\0\0";
+        private const string FileSizeReadParamSignature = "FZ\0\0";
+        private const string SecureBootStatusReadParamSignature = "GSBS";
+        private const string GetUEFIVariableReadParamSignature = "GUFV";
+        private const string GetUEFIVariableSizeReadParamSignature = "GUVS";
+        private const string LargestMemoryRegionReadParamSignature = "LGMR";
+        private const string LogSizeReadParamSignature = "LZ\0\0";
+        private const string MACAddressReadParamSignature = "MAC\0";
+        private const string ModeDataReadParamSignature = "MODE";
+        private const string ProcessorManufacturerReadParamSignature = "pm\0\0";
+        private const string SDCardSizeReadParamSignature = "SDS\0";
+        private const string SupportedSecureFFUProtocolsReadParamSignature = "SFPI";
+        private const string SMBIOSDataReadParamSignature = "SMBD";
+        private const string SerialNumberReadParamSignature = "SN\0\0";
+        private const string SizeOfSystemMemoryReadParamSignature = "SOSM";
+        private const string SecurityStatusReadParamSignature = "SS\0\0";
+        private const string TelemetryLogSizeReadParamSignature = "TELS";
+        private const string TransferSizeReadParamSignature = "TS\0\0";
+        private const string UEFIBootFlagReadParamSignature = "UBF\0";
+        private const string UEFIBootOptionsReadParamSignature = "UEBO";
+        private const string UnlockIDReadParamSignature = "UKID";
+        private const string UnlockTokenFilesReadParamSignature = "UKTF";
+        private const string USBSpeedReadParamSignature = "USBS";
+        private const string WriteBufferSizeReadParamSignature = "WBS\0";
+
+        //
+        // UFP Write Params
+        //
+        private const string BootOptionOptionalDataWriteParamSignature = "BOCL";
+        private const string BootOptionAsFirstEntryWriteParamSignature = "BOF\0";
+        private const string BootOptionAsLastEntryWriteParamSignature = "BOL\0";
+        private const string FlashOptionsWriteParamSignature = "FO\0\0";
+        private const string LogInsertWriteParamSignature = "LI\0\0";
+        private const string ModeWriteParamSignature = "MODE";
+        private const string OneTimeBootSequenceWriteParamSignature = "OBU\0";
+        private const string SettingUEFIVariableWriteParamSignature = "SUFV";
     }
 }
