@@ -23,7 +23,7 @@
 */
 using System;
 
-namespace UnifiedFlashingPlatform
+namespace UnifiedFlashingPlatform.UEFI
 {
     [Flags]
     public enum UefiVariableAttributes : uint

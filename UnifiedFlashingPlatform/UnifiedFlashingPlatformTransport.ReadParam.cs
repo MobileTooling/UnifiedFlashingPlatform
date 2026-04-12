@@ -1,6 +1,10 @@
 ﻿using System;
+using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Text;
+using UnifiedFlashingPlatform.UEFI;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace UnifiedFlashingPlatform
 {
@@ -363,7 +367,7 @@ namespace UnifiedFlashingPlatform
             byte[] Result = new byte[Response[0x10]];
             Buffer.BlockCopy(Response, 0x11, Result, 0, Response[0x10]);
 
-            return BitConverter.ToUInt64(Result.Reverse().ToArray(), 0);
+            return BitConverter.ToUInt64([.. Result.Reverse()], 0);
         }
 
         //
@@ -463,10 +467,35 @@ namespace UnifiedFlashingPlatform
             return ReadStringParam(UEFIBootFlagReadParamSignature);
         }
 
-        public string? ReadUEFIBootOptions()
+        public BOOT_OPTION[]? ReadUEFIBootOptions()
         {
-            // TODO
-            return ReadStringParam(UEFIBootOptionsReadParamSignature);
+            byte[] Request = new byte[0x0B];
+            const string Header = ReadParamSignature; // NOKXFR
+
+            Buffer.BlockCopy(Encoding.ASCII.GetBytes(Header), 0, Request, 0, Header.Length);
+            Buffer.BlockCopy(Encoding.ASCII.GetBytes(UEFIBootOptionsReadParamSignature), 0, Request, 7, UEFIBootOptionsReadParamSignature.Length);
+
+            byte[]? Response = ExecuteRawMethod(Request);
+            if ((Response == null) || (Response.Length < 0x10))
+            {
+                return null;
+            }
+
+            byte[] ResponseBuffer = Response[0x19..];
+
+            List<BOOT_OPTION> bootOptions = [];
+
+            int j = 0;
+
+            while (j != ResponseBuffer.Length)
+            {
+                BOOT_OPTION bootOption = BOOT_OPTION.ReadFromBuffer(ResponseBuffer, j);
+                j += bootOption.TotalSize;
+
+                bootOptions.Add(bootOption);
+            }
+
+            return [.. bootOptions];
         }
 
         //

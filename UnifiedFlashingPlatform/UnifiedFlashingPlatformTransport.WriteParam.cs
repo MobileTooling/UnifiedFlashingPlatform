@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Text;
+using UnifiedFlashingPlatform.UEFI;
 
 namespace UnifiedFlashingPlatform
 {
@@ -33,9 +34,19 @@ namespace UnifiedFlashingPlatform
             WriteParam(SettingUEFIVariableWriteParamSignature, ParamBuffer);
         }
 
-        public void SetOneTimeBootSequence(uint BootEntryID)
+        public void SetOneTimeBootSequence(ushort BootEntryID)
         {
-            WriteParam(OneTimeBootSequenceWriteParamSignature, BigEndian.GetBytes(BootEntryID, 4));
+            WriteParam(OneTimeBootSequenceWriteParamSignature, BigEndian.GetBytes(BootEntryID, 2));
+        }
+
+        public void SetBootOptionAsFirstEntry(ushort BootEntryID)
+        {
+            WriteParam(BootOptionAsFirstEntryWriteParamSignature, BigEndian.GetBytes(BootEntryID, 2));
+        }
+
+        public void SetBootOptionAsLastEntry(ushort BootEntryID)
+        {
+            WriteParam(BootOptionAsLastEntryWriteParamSignature, BigEndian.GetBytes(BootEntryID, 2));
         }
 
         public void SetProgressBar(uint Percentage)

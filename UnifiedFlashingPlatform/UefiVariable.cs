@@ -22,6 +22,7 @@
 * SOFTWARE.
 */
 using System;
+using UnifiedFlashingPlatform.UEFI;
 
 namespace UnifiedFlashingPlatform
 {

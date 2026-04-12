@@ -1,8 +1,8 @@
 ﻿using System;
 
-namespace UnifiedFlashingPlatform
+namespace UnifiedFlashingPlatform.UEFI
 {
-    public struct EFIDateTime
+    public struct UefiDateTime
     {
         public ushort year;
         public byte month;
@@ -14,7 +14,7 @@ namespace UnifiedFlashingPlatform
         public short timezone;
         public byte daylight;
 
-        public static EFIDateTime ReadFromBuffer(byte[] Buffer, int offset)
+        public static UefiDateTime ReadFromBuffer(byte[] Buffer, int offset)
         {
             ushort year = BitConverter.ToUInt16(Buffer, offset);
             byte month = Buffer[offset + 2];
@@ -26,7 +26,7 @@ namespace UnifiedFlashingPlatform
             short timezone = BitConverter.ToInt16(Buffer, offset + 12);
             byte daylight = Buffer[offset + 14];
 
-            return new EFIDateTime()
+            return new UefiDateTime()
             {
                 year = year,
                 month = month,
@@ -42,15 +42,21 @@ namespace UnifiedFlashingPlatform
 
         public readonly DateTime ToDateTime()
         {
+            DateTime dateTime;
+
             byte month = this.month == 0 ? (byte)1 : this.month;
             byte day = this.day == 0 ? (byte)1 : this.day;
 
-            // TODO: Timezone and daylight!
+            if (timezone == 2047)
+            {
+                dateTime = new DateTime(year, month, day, hour, minute, second, Convert.ToInt32(nanosecond / 1000000U), DateTimeKind.Local);
+            }
+            else
+            {
+                dateTime = new DateTime(year, month, day, hour, minute, second, Convert.ToInt32(nanosecond / 1000000U), DateTimeKind.Utc);
+            }
 
-            DateTime time = new(year, month, day, hour, minute, second, 0);
-            time = time.AddTicks((int)Math.Round(nanosecond / 100d));
-
-            return time;
+            return dateTime;
         }
     }
 }

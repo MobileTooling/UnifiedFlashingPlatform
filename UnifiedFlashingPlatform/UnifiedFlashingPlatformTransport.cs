@@ -26,6 +26,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using UnifiedFlashingPlatform.UEFI;
 
 namespace UnifiedFlashingPlatform
 {
@@ -193,7 +194,7 @@ namespace UnifiedFlashingPlatform
             return Result;
         }
 
-        public DirectoryEntry[]? GetDirectoryEntries(string PartitionName, string DirectoryName)
+        public FILE_INFO[]? GetDirectoryEntries(string PartitionName, string DirectoryName)
         {
             ulong? size = ReadDirectoryEntriesSize(PartitionName, DirectoryName);
             if (size == null)
@@ -204,7 +205,7 @@ namespace UnifiedFlashingPlatform
             return GetDirectoryEntries(PartitionName, DirectoryName, size.Value);
         }
 
-        private DirectoryEntry[]? GetDirectoryEntries(string PartitionName, string DirectoryName, ulong DataStructSize)
+        private FILE_INFO[]? GetDirectoryEntries(string PartitionName, string DirectoryName, ulong DataStructSize)
         {
             if (PartitionName.Length > 35)
             {
@@ -244,13 +245,13 @@ namespace UnifiedFlashingPlatform
             byte[] Result = new byte[ResponseLength];
             Buffer.BlockCopy(Response, 12, Result, 0, ResponseLength);
 
-            List<DirectoryEntry> directoryEntries = [];
+            List<FILE_INFO> directoryEntries = [];
 
             int j = 0;
             while (j != Result.Length)
             {
-                DirectoryEntry directoryEntry = DirectoryEntry.ReadFromBuffer(Result, j);
-                j += (int)directoryEntry.size;
+                FILE_INFO directoryEntry = FILE_INFO.ReadFromBuffer(Result, j);
+                j += (int)directoryEntry.Size;
 
                 directoryEntries.Add(directoryEntry);
             }
