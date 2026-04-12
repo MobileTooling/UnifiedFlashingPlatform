@@ -23,6 +23,7 @@
 */
 using MadWizard.WinUSBNet;
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 
@@ -192,6 +193,71 @@ namespace UnifiedFlashingPlatform
             return Result;
         }
 
+        public DirectoryEntry[]? GetDirectoryEntries(string PartitionName, string DirectoryName)
+        {
+            ulong? size = ReadDirectoryEntriesSize(PartitionName, DirectoryName);
+            if (size == null)
+            {
+                return null;
+            }
+
+            return GetDirectoryEntries(PartitionName, DirectoryName, size.Value);
+        }
+
+        private DirectoryEntry[]? GetDirectoryEntries(string PartitionName, string DirectoryName, ulong DataStructSize)
+        {
+            if (PartitionName.Length > 35)
+            {
+                return null;
+            }
+
+            byte[] PartitionNameBuffer = Encoding.Unicode.GetBytes(PartitionName);
+            byte[] DirectoryNameBuffer = Encoding.Unicode.GetBytes(DirectoryName);
+
+            byte[] Request = new byte[1114];
+            const string Header = GetDirectoryEntriesSignature; // NOKXCD
+
+            Buffer.BlockCopy(Encoding.ASCII.GetBytes(Header), 0, Request, 0, Header.Length);
+
+            Buffer.BlockCopy(PartitionNameBuffer, 0, Request, 6, PartitionNameBuffer.Length);
+            Buffer.BlockCopy(DirectoryNameBuffer, 0, Request, 78, DirectoryNameBuffer.Length); // 512 max size (1024 for unicode)
+
+            Buffer.BlockCopy(BigEndian.GetBytes((int)DataStructSize, 4), 0, Request, 1102, 4);
+
+            // TODO: Investigate data size
+            //Buffer.BlockCopy(BigEndian.GetBytes(360, 8), 0, Request, 1106, 8);
+
+            byte[]? Response = ExecuteRawMethod(Request);
+            if ((Response == null) || (Response.Length < 0x10))
+            {
+                return null;
+            }
+
+            int ResultCode = (Response[6] << 8) + Response[7];
+            if (ResultCode != 0)
+            {
+                ThrowFlashError(ResultCode);
+            }
+
+            int ResponseLength = BigEndian.ToInt32(Response, 8);
+
+            byte[] Result = new byte[ResponseLength];
+            Buffer.BlockCopy(Response, 12, Result, 0, ResponseLength);
+
+            List<DirectoryEntry> directoryEntries = [];
+
+            int j = 0;
+            while (j != Result.Length)
+            {
+                DirectoryEntry directoryEntry = DirectoryEntry.ReadFromBuffer(Result, j);
+                j += (int)directoryEntry.size;
+
+                directoryEntries.Add(directoryEntry);
+            }
+
+            return [.. directoryEntries];
+        }
+
         public void TelemetryStart()
         {
             byte[] Request = new byte[4];
@@ -211,8 +277,6 @@ namespace UnifiedFlashingPlatform
         // WIP!
         public string? ReadLog()
         {
-            PhoneInfo Info = ReadPhoneInfo();
-
             byte[] Request = new byte[0x13];
             const string Header = GetLogsSignature;
             ulong BufferSize = 0xE000 - 0xC;
